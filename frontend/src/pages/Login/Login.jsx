@@ -1,96 +1,40 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useAuth } from "../../contexts/AuthContext";
-import { GoogleLogin } from '@react-oauth/google'
+import { useNavigate } from 'react-router-dom';
+import { GoogleLogin } from '@react-oauth/google';
+import { useAuth } from '../../contexts/AuthContext';
 import './AuthPages.css';
 
 function Login() {
-    const [email, setEmail] = useState('');
-    const [senha, setSenha] = useState('');
-
-    const {entrar, carregando, erro, entrarComGoogle} = useAuth();
+    const { carregando, erro, entrarComGoogle } = useAuth();
     const navigate = useNavigate();
 
-    const handleGoogle = async (resposta) => {
-        // resposta.credential é o id_token assinado pelo Google
-        const deuCerto = await entrarComGoogle(resposta.credential);
-        if (deuCerto) navigate('/usuarios');
-    };
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        const deuCerto = await entrar(email, senha);
-
-        if (deuCerto) {
-            console.log("AAAAAAA OLHA DEU CERTO");
-            
-            navigate('/usuarios');
-        }
+    const handleGoogle = async ({ credential }) => {
+        if (credential && await entrarComGoogle(credential)) navigate('/');
     };
 
     return (
         <main className="auth-page">
             <section className="auth-panel">
                 <aside className="auth-showcase" aria-hidden="true">
-                    <div className="auth-brand">
-                        <span className="auth-brand-mark"><span /></span>
-                        <span>WEB III</span>
-                    </div>
+                    <div className="auth-brand"><span className="auth-brand-mark"><span /></span><span>ECOTRACK</span></div>
                     <div className="auth-showcase-orbit auth-showcase-orbit-one" />
                     <div className="auth-showcase-orbit auth-showcase-orbit-two" />
                     <div className="auth-showcase-copy">
-                        <span className="auth-showcase-kicker">ÁREA DO SISTEMA</span>
-                        <h2>Organização e acesso em um só lugar.</h2>
+                        <span className="auth-showcase-kicker">MONITORAMENTO AMBIENTAL</span>
+                        <h2>Dados ambientais para cidades mais conscientes.</h2>
                     </div>
-                    <div className="auth-showcase-footer">GESTÃO · USUÁRIOS · INFORMAÇÃO</div>
+                    <div className="auth-showcase-footer">CLIMA · QUALIDADE DO AR · CIDADES</div>
                 </aside>
-
                 <div className="auth-content">
                     <div className="auth-form-wrap">
-                        <span className="auth-kicker">BEM-VINDO DE VOLTA</span>
+                        <span className="auth-kicker">BEM-VINDO AO ECOTRACK</span>
                         <h1>Entrar</h1>
-                        <p className="auth-description">Acesse sua conta para continuar.</p>
-
-                        <form className="auth-form" onSubmit={handleSubmit}>
-                            <label className="auth-field">
-                                <span>Email</span>
-                                <input
-                                    type="email"
-                                    placeholder="voce@exemplo.com"
-                                    autoComplete="email"
-                                    required
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                />
-                            </label>
-                            <label className="auth-field">
-                                <span>Senha</span>
-                                <input
-                                    type="password"
-                                    placeholder="Sua senha"
-                                    autoComplete="current-password"
-                                    required
-                                    value={senha}
-                                    onChange={(e) => setSenha(e.target.value)}
-                                />
-                            </label>
-                            {erro && <p className="auth-error" role="alert">{erro}</p>}
-                            <button className="auth-submit" type="submit" disabled={carregando}>
-                                {carregando ? 'Entrando...' : 'Entrar'}
-                            </button>
-                        </form>
-
-                        <div className="auth-divider"><span>ou continue com</span></div>
+                        <p className="auth-description">Acesse com sua conta Google para acompanhar os indicadores ambientais.</p>
+                        {erro && <p className="auth-error" role="alert">{erro}</p>}
                         <div className="auth-google">
-                            <GoogleLogin
-                                onSuccess={handleGoogle}
-                                onError={() => console.log('Login com Google falhou')}
-                            />
+                            {carregando ? <p role="status">Verificando sessão...</p> : (
+                                <GoogleLogin onSuccess={handleGoogle} onError={() => {}} />
+                            )}
                         </div>
-
-                        <p className="auth-switch">
-                            Ainda não tem uma conta? <a href="/registrar">Criar conta</a>
-                        </p>
                     </div>
                 </div>
             </section>

@@ -15,9 +15,6 @@ const loginComGoogle = async (credential) => {
     const payload = ticket.getPayload();
     const { sub, email, name, email_verified, picture } = payload;
 
-    // console.log(payload);
-    
-
     if (!email_verified) {
         throw new Error('EMAIL_NAO_VERIFICADO');
     }

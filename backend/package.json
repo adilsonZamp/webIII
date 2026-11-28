@@ -7,7 +7,8 @@
   "type": "commonjs",
   "main": "./src/server.js",
   "scripts": {
-    "start": "nodemon",
+    "start": "nodemon src/server.js",
+    "db:migrate": "sequelize-cli db:migrate --config src/config/config.js --migrations-path src/migrations",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "dependencies": {

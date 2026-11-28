@@ -1,17 +1,12 @@
 import api from './api'
 
-export const login = async (email, senha) => {
-    const response = await api.post('/login', { email, senha });
-    return response.data;
-}
-
 export const loginGoogle = async (credentials) => {
     const response = await api.post('/auth/google', { credentials });
     return response.data;
 }
 
-export const registrar = async (email, senha, nome) => {
-    const response = await api.post('/usuarios/criar', { email, senha, nome });
+export const getSession = async () => {
+    const response = await api.get('/auth/me');
     return response.data;
 }
 
