@@ -1,25 +1,36 @@
-const express = require('express');
-const AuthController = require('../controllers/AuthController');
-const ClimaController = require('../controllers/ClimaController');
-const CityController = require('../controllers/CityController');
-const FavoriteController = require('../controllers/FavoriteController');
-const { autenticar } = require('../middleware/AuthMiddleware');
+const express = require("express");
+const ControladorAutenticacao = require("../controllers/AutenticacaoController");
+const ControladorClima = require("../controllers/ClimaController");
+const ControladorCidade = require("../controllers/CidadeController");
+const ControladorFavorito = require("../controllers/FavoritoController");
+const ControladorHistorico = require("../controllers/HistoricoController");
+const rotasUsuario = require("./UsuarioRoutes");
+const { autenticar } = require("../middleware/AutenticacaoMiddleware");
 
-const router = express.Router();
+const rotas = express.Router();
 
-router.post('/auth/google', AuthController.loginGoogle);
-router.get('/auth/me', autenticar, AuthController.me);
-router.get('/cities/search', autenticar, CityController.search);
-router.get('/environment/current', autenticar, ClimaController.buscarClimaAtual);
-router.get('/favorites', autenticar, FavoriteController.list);
-router.post('/favorites', autenticar, FavoriteController.add);
-router.delete('/favorites/:id', autenticar, FavoriteController.remove);
-
-module.exports = router;
+rotas.post("/autenticacao/google", ControladorAutenticacao.entrarComGoogle);
+rotas.get(
+    "/autenticacao/sessao",
+    autenticar,
+    ControladorAutenticacao.obterSessao,
+);
+rotas.get("/cidades/busca", autenticar, ControladorCidade.buscarCidades);
+rotas.get("/ambiente/atual", autenticar, ControladorClima.obterClimaAtual);
+rotas.get("/historico/cidades", autenticar, ControladorHistorico.listarCidades);
+rotas.get("/historico", autenticar, ControladorHistorico.obterHistorico);
+rotas.get("/favoritos", autenticar, ControladorFavorito.listarFavoritos);
+rotas.post("/favoritos", autenticar, ControladorFavorito.adicionarFavorito);
+rotas.delete(
+    "/favoritos/:idFavorito",
+    autenticar,
+    ControladorFavorito.removerFavorito,
+);
+rotas.use("/usuarios", rotasUsuario);
 
 /**
  * @openapi
- * /auth/google:
+ * /autenticacao/google:
  *   post:
  *     summary: Autentica o usuário com credencial Google
  *     tags: [Autenticação]
@@ -29,36 +40,27 @@ module.exports = router;
  *         application/json:
  *           schema:
  *             type: object
- *             required: [credentials]
+ *             required: [credencial]
  *             properties:
- *               credentials: { type: string }
+ *               credencial: { type: string }
  *     responses:
  *       200: { description: Token e usuário autenticado }
  *       400: { description: Credencial ausente }
  *       401: { description: Credencial inválida }
- * /auth/me:
- *   get:
- *     summary: Retorna o usuário da sessão atual
- *     tags: [Autenticação]
- *     security: [{ bearerAuth: [] }]
- *     responses:
- *       200: { description: Sessão válida }
- *       401: { description: Token ausente ou inválido }
- * /cities/search:
+ * /cidades/busca:
  *   get:
  *     summary: Pesquisa cidades pela Open-Meteo
  *     tags: [Cidades]
  *     security: [{ bearerAuth: [] }]
  *     parameters:
  *       - in: query
- *         name: q
+ *         name: consulta
  *         required: true
  *         schema: { type: string, minLength: 2 }
  *     responses:
  *       200: { description: Cidades encontradas }
  *       400: { description: Consulta inválida }
- *       502: { description: Serviço de geocodificação indisponível }
- * /environment/current:
+ * /ambiente/atual:
  *   get:
  *     summary: Consulta indicadores atuais e previsão do tempo para cinco dias
  *     tags: [Ambiente]
@@ -73,10 +75,9 @@ module.exports = router;
  *         required: true
  *         schema: { type: number }
  *     responses:
- *       200: { description: Indicadores atuais e previsão para cinco dias; PM2.5 pode não estar disponível }
+ *       200: { description: Indicadores atuais e previsão para cinco dias }
  *       400: { description: Coordenadas inválidas }
- *       502: { description: Open-Meteo indisponível }
- * /favorites:
+ * /favoritos:
  *   get:
  *     summary: Lista favoritos do usuário autenticado
  *     tags: [Favoritos]
@@ -87,32 +88,45 @@ module.exports = router;
  *     summary: Adiciona uma cidade aos favoritos
  *     tags: [Favoritos]
  *     security: [{ bearerAuth: [] }]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required: [name, latitude, longitude]
- *             properties:
- *               name: { type: string }
- *               state: { type: string, nullable: true }
- *               latitude: { type: number }
- *               longitude: { type: number }
  *     responses:
  *       201: { description: Favorito salvo }
- *       400: { description: Cidade ou coordenadas inválidas }
- * /favorites/{id}:
+ * /historico/cidades:
+ *   get:
+ *     summary: Lista cidades disponíveis para consulta histórica
+ *     tags: [Histórico]
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: Cidades já consultadas no sistema }
+ * /historico:
+ *   get:
+ *     summary: Consulta dados históricos de clima e qualidade do ar nas APIs externas
+ *     tags: [Histórico]
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - in: query
+ *         name: idCidade
+ *         required: true
+ *         schema: { type: integer }
+ *       - in: query
+ *         name: dias
+ *         required: false
+ *         schema: { type: integer, enum: [7, 30, 90] }
+ *     responses:
+ *       200: { description: Dados horários da Open-Meteo e do sensor OpenAQ mais próximo }
+ *       404: { description: Cidade não encontrada }
+ * /favoritos/{idFavorito}:
  *   delete:
  *     summary: Remove um favorito do usuário autenticado
  *     tags: [Favoritos]
  *     security: [{ bearerAuth: [] }]
  *     parameters:
  *       - in: path
- *         name: id
+ *         name: idFavorito
  *         required: true
  *         schema: { type: integer }
  *     responses:
  *       204: { description: Favorito removido }
  *       404: { description: Favorito não encontrado }
  */
+
+module.exports = rotas;

@@ -1,91 +1,124 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../../contexts/AuthContext";
-import '../Login/AuthPages.css';
+import { criarUsuario } from "../../services/usuariosService";
+import "../Entrar/Autenticacao.css";
 
 function Registrar() {
-    const [email, setEmail] = useState('');
-    const [senha, setSenha] = useState('');
-    const [nome, setNome] = useState('');
+    const [formulario, definirFormulario] = useState({
+        nome: "",
+        email: "",
+        senha: "",
+    });
+    const [carregando, definirCarregando] = useState(false);
+    const [erro, definirErro] = useState("");
+    const navegar = useNavigate();
 
-    const {registrar, carregando, erro} = useAuth();
-    const navigate = useNavigate();
+    const alterarCampo = (evento) => {
+        const { name: nomeCampo, value: valorCampo } = evento.target;
+        definirFormulario((anterior) => ({
+            ...anterior,
+            [nomeCampo]: valorCampo,
+        }));
+    };
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        const deuCerto = await registrar(email, senha, nome);
-
-        if (deuCerto) {
-            navigate('/usuarios');
+    const criarConta = async (evento) => {
+        evento.preventDefault();
+        definirCarregando(true);
+        definirErro("");
+        try {
+            await criarUsuario(formulario);
+            navegar("/entrar");
+        } catch (erroRequisicao) {
+            definirErro(
+                erroRequisicao.response?.data?.erro ||
+                    "Não foi possível criar sua conta.",
+            );
+        } finally {
+            definirCarregando(false);
         }
     };
 
     return (
-        <main className="auth-page">
-            <section className="auth-panel auth-panel-register">
-                <aside className="auth-showcase" aria-hidden="true">
-                    <div className="auth-brand">
-                        <span className="auth-brand-mark"><span /></span>
-                        <span>WEB III</span>
+        <main className="pagina-autenticacao">
+            <section className="painel-autenticacao">
+                <aside className="destaque-autenticacao" aria-hidden="true">
+                    <div className="marca-autenticacao">
+                        <span className="marca-autenticacao-sinal">
+                            <span />
+                        </span>
+                        <span>ECOTRACK</span>
                     </div>
-                    <div className="auth-showcase-orbit auth-showcase-orbit-one" />
-                    <div className="auth-showcase-orbit auth-showcase-orbit-two" />
-                    <div className="auth-showcase-copy">
-                        <span className="auth-showcase-kicker">NOVO POR AQUI?</span>
+                    <div className="orbita-destaque orbita-primeira" />
+                    <div className="orbita-destaque orbita-segunda" />
+                    <div className="texto-destaque">
+                        <span className="rotulo-destaque">NOVO POR AQUI?</span>
                         <h2>Seu espaço começa com uma conta.</h2>
                     </div>
-                    <div className="auth-showcase-footer">SIMPLES · SEGURO · CONECTADO</div>
+                    <div className="rodape-destaque">
+                        SIMPLES · SEGURO · CONECTADO
+                    </div>
                 </aside>
-
-                <div className="auth-content">
-                    <div className="auth-form-wrap">
-                        <span className="auth-kicker">CRIE SEU ACESSO</span>
+                <div className="conteudo-autenticacao">
+                    <div className="formulario-autenticacao">
+                        <span className="rotulo-autenticacao">
+                            CRIE SEU ACESSO
+                        </span>
                         <h1>Criar conta</h1>
-                        <p className="auth-description">Preencha seus dados para começar.</p>
-
-                        <form className="auth-form" onSubmit={handleSubmit}>
-                            <label className="auth-field">
+                        <p className="descricao-autenticacao">
+                            Preencha seus dados para começar.
+                        </p>
+                        <form
+                            className="formulario-conta"
+                            onSubmit={criarConta}
+                        >
+                            <label className="campo-autenticacao">
                                 <span>Nome</span>
                                 <input
                                     type="text"
-                                    placeholder="Seu nome"
+                                    name="nome"
                                     autoComplete="name"
                                     required
-                                    value={nome}
-                                    onChange={(e) => setNome(e.target.value)}
+                                    value={formulario.nome}
+                                    onChange={alterarCampo}
                                 />
                             </label>
-                            <label className="auth-field">
+                            <label className="campo-autenticacao">
                                 <span>Email</span>
                                 <input
                                     type="email"
-                                    placeholder="voce@exemplo.com"
+                                    name="email"
                                     autoComplete="email"
                                     required
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
+                                    value={formulario.email}
+                                    onChange={alterarCampo}
                                 />
                             </label>
-                            <label className="auth-field">
+                            <label className="campo-autenticacao">
                                 <span>Senha</span>
                                 <input
                                     type="password"
-                                    placeholder="Crie uma senha"
+                                    name="senha"
                                     autoComplete="new-password"
                                     required
-                                    value={senha}
-                                    onChange={(e) => setSenha(e.target.value)}
+                                    value={formulario.senha}
+                                    onChange={alterarCampo}
                                 />
                             </label>
-                            {erro && <p className="auth-error" role="alert">{erro}</p>}
-                            <button className="auth-submit" type="submit" disabled={carregando}>
-                                {carregando ? 'Criando conta...' : 'Criar conta'}
+                            {erro && (
+                                <p className="erro-autenticacao" role="alert">
+                                    {erro}
+                                </p>
+                            )}
+                            <button
+                                className="botao-enviar-autenticacao"
+                                type="submit"
+                                disabled={carregando}
+                            >
+                                {carregando
+                                    ? "Criando conta..."
+                                    : "Criar conta"}
                             </button>
                         </form>
-
-                        <p className="auth-switch">
-                            Já tem uma conta? <a href="/login">Entrar</a>
-                        </p>
                     </div>
                 </div>
             </section>

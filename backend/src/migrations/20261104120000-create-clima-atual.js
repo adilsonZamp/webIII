@@ -62,11 +62,11 @@ module.exports = {
                 type: Sequelize.DATE,
                 allowNull: false,
             },
-            createdAt: {
+            criadoEm: {
                 type: Sequelize.DATE,
                 allowNull: false,
             },
-            updatedAt: {
+            atualizadoEm: {
                 type: Sequelize.DATE,
                 allowNull: false,
             },

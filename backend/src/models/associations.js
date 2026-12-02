@@ -1,10 +1,13 @@
-const Usuario = require('./Usuario');
-const City = require('./City');
-const Favorite = require('./Favorite');
+const Usuario = require("./Usuario");
+const Cidade = require("./Cidade");
+const Favorito = require("./Favorito");
+const LeituraAmbiental = require("./LeituraAmbiental");
 
-Usuario.hasMany(Favorite, { as: 'favorites', foreignKey: 'userId' });
-Favorite.belongsTo(Usuario, { as: 'user', foreignKey: 'userId' });
-City.hasMany(Favorite, { as: 'favorites', foreignKey: 'cityId' });
-Favorite.belongsTo(City, { as: 'city', foreignKey: 'cityId' });
+Usuario.hasMany(Favorito, { as: "favoritos", foreignKey: "idUsuario" });
+Favorito.belongsTo(Usuario, { as: "usuario", foreignKey: "idUsuario" });
+Cidade.hasMany(Favorito, { as: "favoritos", foreignKey: "idCidade" });
+Favorito.belongsTo(Cidade, { as: "cidade", foreignKey: "idCidade" });
+Cidade.hasMany(LeituraAmbiental, { as: "leituras", foreignKey: "idCidade" });
+LeituraAmbiental.belongsTo(Cidade, { as: "cidade", foreignKey: "idCidade" });
 
-module.exports = { Usuario, City, Favorite };
+module.exports = { Usuario, Cidade, Favorito, LeituraAmbiental };

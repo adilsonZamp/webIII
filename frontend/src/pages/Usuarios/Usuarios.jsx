@@ -1,137 +1,141 @@
-import { useState, useEffect } from 'react';
-import { getUsuarios, createUsuario } from '../../services/usuarioService';
-import WeatherCard from '../../components/WeatherCard';
-import './Usuarios.css';
+import { useEffect, useState } from "react";
+import { criarUsuario, listarUsuarios } from "../../services/usuariosService";
+import "./Usuarios.css";
 
 function Usuarios() {
-    const [modalAberto, setModalAberto] = useState(false);
-    const [usuarios, setUsuarios] = useState([]);
-    const [form, setForm] = useState({ nome: '', email: '', senha: '' });
-    const [users, setUsers] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const [modalAberto, definirModalAberto] = useState(false);
+    const [usuarios, definirUsuarios] = useState([]);
+    const [formulario, definirFormulario] = useState({
+        nome: "",
+        email: "",
+        senha: "",
+    });
+    const [carregando, definirCarregando] = useState(true);
+    const [erro, definirErro] = useState("");
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        setForm((prev) => ({ ...prev, [name]: value }));
+    const alterarCampo = (evento) => {
+        const { name: nomeCampo, value: valorCampo } = evento.target;
+        definirFormulario((anterior) => ({
+            ...anterior,
+            [nomeCampo]: valorCampo,
+        }));
     };
 
-    const handleSalvar = async (e) => {
-        e.preventDefault();
-
+    const carregarUsuarios = async () => {
         try {
-            console.log("DADOS: " + JSON.stringify(form, null, 2));
-
-            await createUsuario(form);
-            setForm({ nome: '', email: '', senha: '' });
-            
-            alteraModal(false);
-            await fetchUsuarios();
-        } catch (err) {
-            console.log(err);
+            definirUsuarios(await listarUsuarios());
+            definirErro("");
+        } catch (erroRequisicao) {
+            definirErro(
+                erroRequisicao.response?.data?.erro ||
+                    erroRequisicao.message ||
+                    "Erro ao buscar usuários.",
+            );
+        } finally {
+            definirCarregando(false);
         }
     };
 
-    const fetchUsuarios = async () => {
-        try {            
-            const data = await getUsuarios();
-            setUsers(data.data || []);
-        } catch (err) {
-            setError(err.response?.data?.err || err.message || 'Erro ao buscar usuários');
-        } finally {
-            setLoading(false);
+    const salvarUsuario = async (evento) => {
+        evento.preventDefault();
+        try {
+            await criarUsuario(formulario);
+            definirFormulario({ nome: "", email: "", senha: "" });
+            definirModalAberto(false);
+            await carregarUsuarios();
+        } catch (erroRequisicao) {
+            definirErro(
+                erroRequisicao.response?.data?.erro ||
+                    erroRequisicao.message ||
+                    "Erro ao criar usuário.",
+            );
         }
     };
 
     useEffect(() => {
-        fetchUsuarios();
+        carregarUsuarios();
     }, []);
 
-    const alteraModal = (estado) => {
-        setModalAberto(estado);
-    }
-
     return (
-        <main className="users-page">
-            <section className="users-heading">
+        <main className="pagina-usuarios">
+            <section className="cabecalho-usuarios">
                 <div>
-                    <span className="users-eyebrow">GERENCIAMENTO</span>
-                    <h1>Lista de Usuários e Tempo</h1>
+                    <span className="etiqueta-usuarios">GERENCIAMENTO</span>
+                    <h1>Lista de usuários</h1>
                     <p>Consulte e gerencie os usuários cadastrados.</p>
                 </div>
-                <button className="users-primary-button" onClick={() => alteraModal(true)} type="button">
+                <button
+                    className="botao-primario-usuarios"
+                    onClick={() => definirModalAberto(true)}
+                    type="button"
+                >
                     Novo usuário
                 </button>
             </section>
 
-            <WeatherCard />
-
             {modalAberto && (
                 <div
-                    className="users-modal-overlay"
-                    onClick={() => setModalAberto(false)}
+                    className="sobreposicao-modal-usuarios"
+                    onClick={() => definirModalAberto(false)}
                 >
                     <div
-                        className="users-modal"
-                        onClick={(e) => e.stopPropagation()}
+                        className="modal-usuarios"
+                        onClick={(evento) => evento.stopPropagation()}
                     >
                         <button
                             type="button"
-                            className="users-modal-close"
-                            onClick={() => setModalAberto(false)}
+                            className="fechar-modal-usuarios"
+                            onClick={() => definirModalAberto(false)}
                             aria-label="Fechar"
                         >
                             ×
                         </button>
-
-                        <span className="users-eyebrow">NOVO CADASTRO</span>
-                        <h2 className="users-modal-title">Cadastrar usuário</h2>
-
+                        <span className="etiqueta-usuarios">NOVO CADASTRO</span>
+                        <h2 className="titulo-modal-usuarios">
+                            Cadastrar usuário
+                        </h2>
                         <form
-                            className="users-modal-form"
-                            onSubmit={handleSalvar}
+                            className="formulario-modal-usuarios"
+                            onSubmit={salvarUsuario}
                         >
-                            <label className="users-modal-label">
+                            <label className="rotulo-modal-usuarios">
                                 Nome:
                                 <input
-                                    className="users-modal-input"
+                                    className="campo-modal-usuarios"
                                     type="text"
                                     name="nome"
-                                    value={form.nome}
-                                    onChange={handleChange}
+                                    value={formulario.nome}
+                                    onChange={alterarCampo}
                                     autoFocus
                                     required
                                 />
                             </label>
-
-                            <label className="users-modal-label">
+                            <label className="rotulo-modal-usuarios">
                                 Email:
                                 <input
-                                    className="users-modal-input"
+                                    className="campo-modal-usuarios"
                                     type="email"
                                     name="email"
-                                    value={form.email}
-                                    onChange={handleChange}
+                                    value={formulario.email}
+                                    onChange={alterarCampo}
                                     required
                                 />
                             </label>
-
-                            <label className="users-modal-label">
+                            <label className="rotulo-modal-usuarios">
                                 Senha:
                                 <input
-                                    className="users-modal-input"
+                                    className="campo-modal-usuarios"
                                     type="password"
                                     name="senha"
-                                    value={form.senha}
-                                    onChange={handleChange}
+                                    value={formulario.senha}
+                                    onChange={alterarCampo}
                                     required
                                 />
                             </label>
-
-                            <div className="users-modal-actions">
+                            <div className="acoes-modal-usuarios">
                                 <button
                                     type="submit"
-                                    className="users-primary-button"
+                                    className="botao-primario-usuarios"
                                 >
                                     Salvar
                                 </button>
@@ -141,26 +145,46 @@ function Usuarios() {
                 </div>
             )}
 
-            {loading && <div className="users-message">Carregando usuários...</div>}
-
-            {error && <div className="users-message users-message-error">Ops! {error}</div>}
-
-            {!loading && !error && users.length === 0 && (
-                <div className="users-message">Nenhum usuário encontrado no momento.</div>
+            {carregando && (
+                <div className="mensagem-usuarios">Carregando usuários...</div>
             )}
-
-            {!loading && !error && users.length > 0 && (
-                <ul className="users-list">
-                    {users.map(user => (
-                        <li key={user.id} className="users-card">
-                            <div className="users-card-avatar" aria-hidden="true">
-                                {user.nome?.trim()?.charAt(0)?.toUpperCase() || '?'}
+            {erro && (
+                <div
+                    className="mensagem-usuarios erro-mensagem-usuarios"
+                    role="alert"
+                >
+                    Ops! {erro}
+                </div>
+            )}
+            {!carregando && !erro && usuarios.length === 0 && (
+                <div className="mensagem-usuarios">
+                    Nenhum usuário encontrado no momento.
+                </div>
+            )}
+            {!carregando && !erro && usuarios.length > 0 && (
+                <ul className="lista-usuarios">
+                    {usuarios.map((usuario) => (
+                        <li key={usuario.id} className="cartao-usuario">
+                            <div
+                                className="avatar-cartao-usuario"
+                                aria-hidden="true"
+                            >
+                                {usuario.nome
+                                    ?.trim()
+                                    ?.charAt(0)
+                                    ?.toUpperCase() || "?"}
                             </div>
-                            <div className="users-card-info">
-                                <span className="users-card-name">{user.nome}</span>
-                                <span className="users-card-email">{user.email}</span>
+                            <div className="informacoes-cartao-usuario">
+                                <span className="nome-cartao-usuario">
+                                    {usuario.nome}
+                                </span>
+                                <span className="email-cartao-usuario">
+                                    {usuario.email}
+                                </span>
                             </div>
-                            <div className="users-id-badge">ID #{user.id}</div>
+                            <div className="selo-id-usuario">
+                                ID #{usuario.id}
+                            </div>
                         </li>
                     ))}
                 </ul>

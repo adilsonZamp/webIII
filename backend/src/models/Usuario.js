@@ -1,8 +1,7 @@
-const { DataTypes, Model } = require('sequelize')
-const bcrypt = require('bcrypt')
-const { sequelize } = require('../instances/mysql')
+const { DataTypes, Model } = require("sequelize");
+const { sequelize: conexaoBanco } = require("../instances/mysql");
 
-class Usuario extends Model { }
+class Usuario extends Model {}
 
 Usuario.init(
     {
@@ -25,37 +24,40 @@ Usuario.init(
             allowNull: true,
         },
         foto: {
-            type: DataTypes.TEXT('long'),
+            type: DataTypes.TEXT("long"),
             allowNull: true,
         },
-        google_id: {
+        idGoogle: {
             type: DataTypes.STRING,
             allowNull: true,
-            unique: true
+            unique: true,
+            field: "id_google",
         },
         perfil: {
             type: DataTypes.STRING,
             allowNull: true,
-        }
+        },
     },
     {
-        sequelize,
-        modelName: 'Usuario',
-        tableName: 'usuarios',
+        sequelize: conexaoBanco,
+        modelName: "Usuario",
+        tableName: "usuarios",
         timestamps: true,
+        createdAt: "criadoEm",
+        updatedAt: "atualizadoEm",
         defaultScope: {
             attributes: {
-                exclude: ['senha']
-            }
+                exclude: ["senha"],
+            },
         },
         scopes: {
             comSenha: {
                 attributes: {
-                    include: ['senha']
-                }
-            }
-        }
-    }
+                    include: ["senha"],
+                },
+            },
+        },
+    },
 );
 
 module.exports = Usuario;

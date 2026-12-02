@@ -1,26 +1,30 @@
-.auth-page {
+﻿.pagina-autenticacao {
     display: grid;
     min-height: 100vh;
     place-items: center;
     padding: 2rem;
     background:
-        radial-gradient(ellipse at 12% 8%, rgba(44, 120, 110, 0.1), transparent 35%),
-        var(--bg-global);
+        radial-gradient(
+            ellipse at 12% 8%,
+            rgba(44, 120, 110, 0.1),
+            transparent 35%
+        ),
+        var(--fundo-global);
 }
 
-.auth-panel {
+.painel-autenticacao {
     display: grid;
     width: min(100%, 1040px);
     min-height: 650px;
     grid-template-columns: minmax(280px, 0.88fr) minmax(380px, 1.12fr);
     overflow: hidden;
-    background: var(--card-bg);
-    border: 1px solid var(--border-color);
+    background: var(--fundo-cartao);
+    border: 1px solid var(--cor-borda);
     border-radius: 24px;
     box-shadow: 0 28px 80px rgba(27, 48, 65, 0.13);
 }
 
-.auth-showcase {
+.destaque-autenticacao {
     position: relative;
     display: flex;
     min-height: 100%;
@@ -30,11 +34,15 @@
     padding: 2.5rem;
     color: #f6fbf9;
     background:
-        radial-gradient(circle at 100% 100%, rgba(85, 177, 152, 0.5), transparent 42%),
+        radial-gradient(
+            circle at 100% 100%,
+            rgba(85, 177, 152, 0.5),
+            transparent 42%
+        ),
         linear-gradient(145deg, #173a3e 0%, #1d5351 55%, #276c61 100%);
 }
 
-.auth-brand {
+.marca-autenticacao {
     z-index: 1;
     display: inline-flex;
     align-items: center;
@@ -45,7 +53,7 @@
     letter-spacing: 0.14em;
 }
 
-.auth-brand-mark {
+.marca-autenticacao-sinal {
     display: grid;
     width: 34px;
     height: 34px;
@@ -55,7 +63,7 @@
     transform: rotate(-8deg);
 }
 
-.auth-brand-mark span {
+.marca-autenticacao-sinal span {
     width: 12px;
     height: 12px;
     border-radius: 4px;
@@ -63,26 +71,26 @@
     box-shadow: 8px -7px 0 rgba(255, 255, 255, 0.72);
 }
 
-.auth-showcase-copy {
+.texto-destaque {
     z-index: 1;
     max-width: 340px;
     margin: auto 0;
     padding: 4rem 0;
 }
 
-.auth-showcase-kicker,
-.auth-showcase-footer,
-.auth-kicker {
+.rotulo-destaque,
+.rodape-destaque,
+.rotulo-autenticacao {
     font-size: 0.7rem;
     font-weight: 750;
     letter-spacing: 0.16em;
 }
 
-.auth-showcase-kicker {
+.rotulo-destaque {
     color: #a9e3ce;
 }
 
-.auth-showcase-copy h2 {
+.texto-destaque h2 {
     margin: 1rem 0 0;
     font-size: clamp(2rem, 3vw, 2.8rem);
     font-weight: 550;
@@ -90,13 +98,13 @@
     line-height: 1.12;
 }
 
-.auth-showcase-footer {
+.rodape-destaque {
     z-index: 1;
     color: rgba(246, 251, 249, 0.65);
     font-size: 0.62rem;
 }
 
-.auth-showcase-orbit {
+.orbita-destaque {
     position: absolute;
     right: -130px;
     bottom: 10%;
@@ -106,8 +114,8 @@
     border-radius: 50%;
 }
 
-.auth-showcase-orbit-one::after,
-.auth-showcase-orbit-two::after {
+.orbita-primeira::after,
+.orbita-segunda::after {
     position: absolute;
     width: 9px;
     height: 9px;
@@ -117,12 +125,12 @@
     box-shadow: 0 0 24px rgba(169, 227, 206, 0.8);
 }
 
-.auth-showcase-orbit-one::after {
+.orbita-primeira::after {
     top: 50px;
     left: 36px;
 }
 
-.auth-showcase-orbit-two {
+.orbita-segunda {
     right: -65px;
     bottom: 1%;
     width: 210px;
@@ -130,81 +138,84 @@
     border-color: rgba(225, 251, 241, 0.2);
 }
 
-.auth-showcase-orbit-two::after {
+.orbita-segunda::after {
     right: 24px;
     bottom: 48px;
 }
 
-.auth-content {
+.conteudo-autenticacao {
     display: grid;
     align-content: center;
     padding: 3.5rem clamp(2rem, 6vw, 5rem);
 }
 
-.auth-form-wrap {
+.formulario-autenticacao {
     width: min(100%, 390px);
     margin: 0 auto;
 }
 
-.auth-kicker {
+.rotulo-autenticacao {
     color: #32796b;
 }
 
-.auth-form-wrap h1 {
+.formulario-autenticacao h1 {
     margin: 0.6rem 0 0;
-    color: var(--text-primary);
+    color: var(--texto-primario);
     font-size: 2.4rem;
     font-weight: 650;
     letter-spacing: -0.05em;
 }
 
-.auth-description {
+.descricao-autenticacao {
     margin: 0.55rem 0 2rem;
-    color: var(--text-secondary);
+    color: var(--texto-secundario);
     font-size: 0.94rem;
 }
 
-.auth-form {
+.formulario-conta {
     display: flex;
     flex-direction: column;
     gap: 1.1rem;
 }
 
-.auth-field {
+.campo-autenticacao {
     display: flex;
     flex-direction: column;
     gap: 0.48rem;
-    color: var(--text-primary);
+    color: var(--texto-primario);
     font-size: 0.84rem;
     font-weight: 650;
 }
 
-.auth-field input {
+.campo-autenticacao input {
     width: 100%;
     box-sizing: border-box;
     padding: 0.9rem 1rem;
-    color: var(--text-primary);
-    background: var(--bg-global);
-    border: 1px solid var(--border-color);
+    color: var(--texto-primario);
+    background: var(--fundo-global);
+    border: 1px solid var(--cor-borda);
     border-radius: 10px;
     font: inherit;
     font-weight: 400;
     outline: none;
-    transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    transition:
+        border-color 160ms ease,
+        box-shadow 160ms ease,
+        background 160ms ease;
 }
 
-.auth-field input::placeholder {
-    color: var(--text-secondary);
+.campo-autenticacao input::placeholder {
+    color: var(--texto-secundario);
     opacity: 0.72;
 }
 
-.auth-field input:focus {
-    background: var(--card-bg);
+.campo-autenticacao input:focus {
+    background: var(--fundo-cartao);
     border-color: #398978;
     box-shadow: 0 0 0 3px rgba(57, 137, 120, 0.14);
 }
 
-.auth-submit {
+.botao-enviar-autenticacao {
     min-height: 48px;
     margin-top: 0.3rem;
     color: #fff;
@@ -216,20 +227,23 @@
     font: inherit;
     font-size: 0.94rem;
     font-weight: 700;
-    transition: transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+    transition:
+        transform 160ms ease,
+        box-shadow 160ms ease,
+        opacity 160ms ease;
 }
 
-.auth-submit:hover:not(:disabled) {
+.botao-enviar-autenticacao:hover:not(:disabled) {
     transform: translateY(-1px);
     box-shadow: 0 11px 22px rgba(35, 103, 93, 0.24);
 }
 
-.auth-submit:disabled {
+.botao-enviar-autenticacao:disabled {
     cursor: wait;
     opacity: 0.72;
 }
 
-.auth-error {
+.erro-autenticacao {
     margin: -0.25rem 0 0;
     padding: 0.7rem 0.85rem;
     color: #a03232;
@@ -239,90 +253,90 @@
     font-size: 0.85rem;
 }
 
-.auth-divider {
+.divisor-autenticacao {
     display: flex;
     align-items: center;
     gap: 0.9rem;
     margin: 1.35rem 0;
-    color: var(--text-secondary);
+    color: var(--texto-secundario);
     font-size: 0.78rem;
 }
 
-.auth-divider::before,
-.auth-divider::after {
+.divisor-autenticacao::before,
+.divisor-autenticacao::after {
     height: 1px;
     flex: 1;
     content: "";
-    background: var(--border-color);
+    background: var(--cor-borda);
 }
 
-.auth-google {
+.autenticacao-google {
     display: flex;
     justify-content: center;
     min-height: 40px;
 }
 
-.auth-switch {
+.alternador-autenticacao {
     margin: 1.7rem 0 0;
-    color: var(--text-secondary);
+    color: var(--texto-secundario);
     font-size: 0.86rem;
     text-align: center;
 }
 
-.auth-switch a {
+.alternador-autenticacao a {
     color: #287565;
     font-weight: 700;
     text-decoration: none;
 }
 
-.auth-switch a:hover {
+.alternador-autenticacao a:hover {
     text-decoration: underline;
     text-underline-offset: 3px;
 }
 
 @media (max-width: 760px) {
-    .auth-page {
+    .pagina-autenticacao {
         padding: 1rem;
     }
 
-    .auth-panel {
+    .painel-autenticacao {
         width: min(100%, 520px);
         min-height: auto;
         grid-template-columns: 1fr;
         border-radius: 18px;
     }
 
-    .auth-showcase {
+    .destaque-autenticacao {
         min-height: 150px;
         padding: 1.25rem 1.5rem;
     }
 
-    .auth-showcase-copy {
+    .texto-destaque {
         display: none;
     }
 
-    .auth-showcase-footer {
+    .rodape-destaque {
         margin-top: 1rem;
     }
 
-    .auth-showcase-orbit-one {
+    .orbita-primeira {
         right: -180px;
         bottom: -240px;
     }
 
-    .auth-showcase-orbit-two {
+    .orbita-segunda {
         right: -110px;
         bottom: -180px;
     }
 
-    .auth-content {
+    .conteudo-autenticacao {
         padding: 2.2rem 1.5rem 2rem;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .auth-field input,
-    .auth-submit {
+    .campo-autenticacao input,
+    .botao-enviar-autenticacao {
         transition: none;
     }
 }

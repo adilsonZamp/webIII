@@ -1,15 +1,8 @@
 'use strict';
 
-/** @type {import('sequelize-cli').Migration} */
 module.exports = {
-  async up (queryInterface, Sequelize) {
-    /**
-     * Add altering commands here.
-     *
-     * Example:
-     * await queryInterface.createTable('users', { id: Sequelize.INTEGER });
-     */
-    await queryInterface.addColumn('usuarios', 'google_id', {
+  async up(queryInterface, Sequelize) {
+    await queryInterface.addColumn('usuarios', 'id_google', {
       type: Sequelize.STRING,
       allowNull: true,
       unique: true
@@ -26,13 +19,8 @@ module.exports = {
     })
   },
 
-  async down (queryInterface, Sequelize) {
-    /**
-     * Add reverting commands here.
-     *
-     * Example:
-     * await queryInterface.dropTable('users');
-     */
-    await queryInterface.removeColumn('usuarios', 'google_id', 'perfil');
+  async down(queryInterface) {
+    await queryInterface.removeColumn('usuarios', 'perfil');
+    await queryInterface.removeColumn('usuarios', 'id_google');
   }
 };

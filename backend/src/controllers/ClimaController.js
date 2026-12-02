@@ -1,14 +1,16 @@
-const climaService = require('../services/ClimaService');
+const servicoClima = require("../services/ClimaService");
 
-const buscarClimaAtual = async (req, res) => {
+const obterClimaAtual = async (req, res) => {
     try {
-        const clima = await climaService.buscarClima(req.query);
+        const clima = await servicoClima.buscarClima(req.query);
         return res.status(200).json(clima);
-    } catch (error) {
-        return res.status(error.statusCode || 500).json({
-            error: error.message || 'Não foi possível obter os indicadores ambientais.',
+    } catch (erro) {
+        return res.status(erro.statusCode || 500).json({
+            erro:
+                erro.message ||
+                "Não foi possível obter os indicadores ambientais.",
         });
     }
 };
 
-module.exports = { buscarClimaAtual };
+module.exports = { obterClimaAtual };

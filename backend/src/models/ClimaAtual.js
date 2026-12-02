@@ -1,7 +1,7 @@
-const { DataTypes, Model } = require('sequelize');
-const { sequelize } = require('../instances/mysql');
+const { DataTypes, Model } = require("sequelize");
+const { sequelize: conexaoBanco } = require("../instances/mysql");
 
-class ClimaAtual extends Model { }
+class ClimaAtual extends Model {}
 
 ClimaAtual.init(
     {
@@ -34,47 +34,54 @@ ClimaAtual.init(
             type: DataTypes.DECIMAL(5, 2),
             allowNull: false,
         },
-        umidade_relativa: {
+        umidadeRelativa: {
             type: DataTypes.SMALLINT.UNSIGNED,
             allowNull: false,
+            field: "umidade_relativa",
         },
-        sensacao_termica: {
+        sensacaoTermica: {
             type: DataTypes.DECIMAL(5, 2),
             allowNull: false,
+            field: "sensacao_termica",
         },
         precipitacao: {
             type: DataTypes.DECIMAL(7, 2),
             allowNull: false,
         },
-        codigo_tempo: {
+        codigoTempo: {
             type: DataTypes.SMALLINT.UNSIGNED,
             allowNull: false,
+            field: "codigo_tempo",
         },
-        velocidade_vento: {
+        velocidadeVento: {
             type: DataTypes.DECIMAL(7, 2),
             allowNull: false,
+            field: "velocidade_vento",
         },
         dia: {
             type: DataTypes.BOOLEAN,
             allowNull: false,
         },
-        observado_em: {
+        observadoEm: {
             type: DataTypes.DATE,
             allowNull: false,
+            field: "observado_em",
         },
     },
     {
-        sequelize,
-        modelName: 'ClimaAtual',
-        tableName: 'clima_atual',
+        sequelize: conexaoBanco,
+        modelName: "ClimaAtual",
+        tableName: "clima_atual",
         timestamps: true,
+        createdAt: "criadoEm",
+        updatedAt: "atualizadoEm",
         indexes: [
             {
                 unique: true,
-                fields: ['cidade', 'estado'],
+                fields: ["cidade", "estado"],
             },
         ],
-    }
+    },
 );
 
 module.exports = ClimaAtual;

@@ -1,7 +1,7 @@
 {
-  "name": "tarefa",
+  "name": "ecotrack-api",
   "version": "1.0.0",
-  "description": "",
+  "description": "API do EcoTrack",
   "license": "ISC",
   "author": "",
   "type": "commonjs",
