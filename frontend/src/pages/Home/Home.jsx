@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Cloud, Droplets, Heart, LogOut, MapPin, Search, Thermometer, Wind } from 'lucide-react';
+import { Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSnow, Droplets, Heart, LogOut, MapPin, Search, Sun, Thermometer, Wind } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { addFavorite, getCurrentEnvironment, getFavorites, removeFavorite, searchCities } from '../../services/environmentService';
 import './Dashboard.css';
@@ -14,11 +14,30 @@ const indicators = [
 const formatValue = (value) => value == null ? '—' : Number(value).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 const sameCity = (a, b) => a && b && Number(a.latitude) === Number(b.latitude) && Number(a.longitude) === Number(b.longitude);
 
+const getWeatherCondition = (code) => {
+    if (code === 0) return { label: 'Céu limpo', Icon: Sun };
+    if (code === 1) return { label: 'Predominantemente limpo', Icon: Sun };
+    if (code === 2) return { label: 'Parcialmente nublado', Icon: Cloud };
+    if (code === 3) return { label: 'Nublado', Icon: Cloud };
+    if ([45, 48].includes(code)) return { label: 'Neblina', Icon: CloudFog };
+    if ([51, 53, 55, 56, 57].includes(code)) return { label: 'Garoa', Icon: CloudDrizzle };
+    if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return { label: 'Chuva', Icon: CloudRain };
+    if ([71, 73, 75, 77, 85, 86].includes(code)) return { label: 'Neve', Icon: CloudSnow };
+    if ([95, 96, 99].includes(code)) return { label: 'Trovoadas', Icon: CloudLightning };
+    return { label: 'Condições variáveis', Icon: Cloud };
+};
+
+const formatForecastDate = (date, index) => index === 0
+    ? 'Hoje'
+    : new Intl.DateTimeFormat('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' })
+        .format(new Date(`${date}T12:00:00`)).replace('.', '');
+
 function Home() {
     const { usuario, sair } = useAuth();
     const [query, setQuery] = useState('');
     const [results, setResults] = useState([]);
-    const [searched, setSearched] = useState(false);
+    const [suggestionsOpen, setSuggestionsOpen] = useState(false);
+    const [selectionCommitted, setSelectionCommitted] = useState(false);
     const [selectedCity, setSelectedCity] = useState(null);
     const [environment, setEnvironment] = useState(null);
     const [favorites, setFavorites] = useState([]);
@@ -34,9 +53,40 @@ function Home() {
     const currentFavorite = useMemo(() =>
         favorites.find((favorite) => sameCity(favorite.city, selectedCity)), [favorites, selectedCity]);
 
+    useEffect(() => {
+        const searchTerm = query.trim();
+        if (selectionCommitted || searchTerm.length < 2) return;
+
+        const controller = new AbortController();
+        const debounce = setTimeout(async () => {
+            try {
+                const cities = await searchCities(searchTerm, controller.signal);
+                setResults(cities);
+                setSuggestionsOpen(true);
+            } catch (requestError) {
+                if (!controller.signal.aborted) {
+                    setResults([]);
+                    setSuggestionsOpen(true);
+                    setError(requestError.response?.data?.error || 'Não foi possível pesquisar cidades.');
+                }
+            } finally {
+                if (!controller.signal.aborted) setLoadingSearch(false);
+            }
+        }, 350);
+
+        return () => {
+            clearTimeout(debounce);
+            controller.abort();
+        };
+    }, [query, selectionCommitted]);
+
     const loadCity = async (city) => {
+        setSelectionCommitted(true);
+        setQuery([city.name, city.state].filter(Boolean).join(', '));
         setSelectedCity(city);
         setResults([]);
+        setSuggestionsOpen(false);
+        setLoadingSearch(false);
         setError('');
         setLoadingEnvironment(true);
         try {
@@ -46,22 +96,6 @@ function Home() {
             setError(requestError.response?.data?.error || 'Não foi possível consultar os indicadores desta cidade.');
         } finally {
             setLoadingEnvironment(false);
-        }
-    };
-
-    const handleSearch = async (event) => {
-        event.preventDefault();
-        if (query.trim().length < 2) return;
-        setLoadingSearch(true);
-        setSearched(false);
-        setError('');
-        try {
-            setResults(await searchCities(query.trim()));
-            setSearched(true);
-        } catch (requestError) {
-            setError(requestError.response?.data?.error || 'Não foi possível pesquisar cidades.');
-        } finally {
-            setLoadingSearch(false);
         }
     };
 
@@ -109,23 +143,23 @@ function Home() {
                 </section>
 
                 <section className="city-search-panel" aria-label="Pesquisa de cidades">
-                    <form className="city-search-form" onSubmit={handleSearch}>
+                    <form className="city-search-form" onSubmit={(event) => event.preventDefault()}>
                         <Search size={20} aria-hidden="true" />
-                        <input value={query} onChange={(event) => { setQuery(event.target.value); setSearched(false); setResults([]); }} placeholder="Buscar cidade..." aria-label="Nome da cidade" />
-                        <button type="submit" disabled={loadingSearch || query.trim().length < 2}>{loadingSearch ? 'Buscando...' : 'Buscar cidade'}</button>
+                        <input value={query} onChange={(event) => { const value = event.target.value; setSelectionCommitted(false); setQuery(value); setResults([]); setSuggestionsOpen(false); setLoadingSearch(value.trim().length >= 2); setError(''); }} placeholder="Buscar cidade..." aria-label="Nome da cidade" autoComplete="off" />
+                        {loadingSearch && <span className="search-status" role="status">Buscando...</span>}
                     </form>
-                    {results.length > 0 && (
+                    {suggestionsOpen && results.length > 0 && (
                         <ul className="city-results" aria-label="Resultados da pesquisa">
                             {results.map((city, index) => (
                                 <li key={`${city.name}-${city.latitude}-${city.longitude}-${index}`}>
-                                    <button type="button" onClick={() => { setQuery(displayName(city)); loadCity(city); }}>
+                                    <button type="button" onClick={() => loadCity(city)}>
                                         <MapPin size={17} /><span>{displayName(city)}{city.country ? ` · ${city.country}` : ''}</span>
                                     </button>
                                 </li>
                             ))}
                         </ul>
                     )}
-                    {searched && results.length === 0 && query.trim().length >= 2 && !loadingSearch && !error && (
+                    {suggestionsOpen && results.length === 0 && !loadingSearch && !error && (
                         <p className="city-no-results">Nenhuma cidade encontrada para essa busca.</p>
                     )}
                 </section>
@@ -181,6 +215,39 @@ function Home() {
                         )}
                     </aside>
                 </div>
+
+                <section className="forecast-panel" aria-label="Previsão do tempo">
+                    <header className="forecast-heading">
+                        <div>
+                            <span className="dashboard-eyebrow">PREVISÃO DO TEMPO</span>
+                            <h2>{selectedCity ? `Próximos dias em ${selectedCity.name}` : 'Previsão para sua cidade'}</h2>
+                        </div>
+                        <span className="forecast-source">Open-Meteo</span>
+                    </header>
+                    {loadingEnvironment ? <p className="forecast-empty" role="status">Carregando previsão...</p> : !selectedCity ? (
+                        <p className="forecast-empty">Pesquise e selecione uma cidade para consultar a previsão.</p>
+                    ) : environment?.weatherForecast?.length ? (
+                        <div className="forecast-grid">
+                            {environment.weatherForecast.map((day, index) => {
+                                const { label, Icon } = getWeatherCondition(day.weatherCode);
+                                return (
+                                    <article className="forecast-day" key={day.date}>
+                                        <time dateTime={day.date}>{formatForecastDate(day.date, index)}</time>
+                                        <Icon className="forecast-weather-icon" size={27} aria-hidden="true" />
+                                        <span className="forecast-condition">{label}</span>
+                                        <div className="forecast-temperatures">
+                                            <strong>{formatValue(day.temperatureMax)}°</strong>
+                                            <span>{formatValue(day.temperatureMin)}°</span>
+                                        </div>
+                                        <span className="forecast-rain">Chuva: {formatValue(day.precipitationProbability)}%</span>
+                                    </article>
+                                );
+                            })}
+                        </div>
+                    ) : (
+                        <p className="forecast-empty">A previsão não está disponível para esta cidade no momento.</p>
+                    )}
+                </section>
 
                 <p className="dashboard-attribution">Informações fornecidas por <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> e <a href="https://openaq.org/" target="_blank" rel="noreferrer">OpenAQ</a>.</p>
             </div>

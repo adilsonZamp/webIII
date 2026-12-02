@@ -1,7 +1,7 @@
 import api from './api';
 
-export const searchCities = async (query) => {
-    const response = await api.get('/cities/search', { params: { q: query } });
+export const searchCities = async (query, signal) => {
+    const response = await api.get('/cities/search', { params: { q: query }, signal });
     return response.data.data;
 };
 

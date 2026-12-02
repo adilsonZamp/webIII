@@ -87,6 +87,8 @@ const buscarClima = async ({ latitude, longitude, name, state }) => {
         latitude: String(lat),
         longitude: String(lon),
         current: 'temperature_2m,relative_humidity_2m,wind_speed_10m',
+        daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
+        forecast_days: '5',
         temperature_unit: 'celsius',
         wind_speed_unit: 'kmh',
         timezone: 'auto',
@@ -96,6 +98,7 @@ const buscarClima = async ({ latitude, longitude, name, state }) => {
         buscarPm25(lat, lon),
     ]);
     const current = forecast.current;
+    const daily = forecast.daily;
     if (!current || current.temperature_2m == null || current.relative_humidity_2m == null || current.wind_speed_10m == null) {
         const error = new Error('A Open-Meteo retornou dados incompletos.');
         error.statusCode = 502;
@@ -110,6 +113,13 @@ const buscarClima = async ({ latitude, longitude, name, state }) => {
             windSpeed: { value: current.wind_speed_10m, unit: 'km/h' },
             pm25: { value: pm25.value, unit: 'µg/m³', observedAt: pm25.observedAt, station: pm25.station || null, unavailableReason: pm25.unavailableReason || null },
         },
+        weatherForecast: Array.isArray(daily?.time) ? daily.time.map((date, index) => ({
+            date,
+            weatherCode: daily.weather_code?.[index] ?? null,
+            temperatureMax: daily.temperature_2m_max?.[index] ?? null,
+            temperatureMin: daily.temperature_2m_min?.[index] ?? null,
+            precipitationProbability: daily.precipitation_probability_max?.[index] ?? null,
+        })) : [],
         updatedAt: current.time,
         sources: { weather: 'Open-Meteo', airQuality: 'OpenAQ' },
     };

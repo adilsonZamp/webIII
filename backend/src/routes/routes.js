@@ -60,7 +60,7 @@ module.exports = router;
  *       502: { description: Serviço de geocodificação indisponível }
  * /environment/current:
  *   get:
- *     summary: Consulta indicadores ambientais atuais
+ *     summary: Consulta indicadores atuais e previsão do tempo para cinco dias
  *     tags: [Ambiente]
  *     security: [{ bearerAuth: [] }]
  *     parameters:
@@ -73,7 +73,7 @@ module.exports = router;
  *         required: true
  *         schema: { type: number }
  *     responses:
- *       200: { description: Indicadores disponíveis; PM2.5 pode não estar disponível }
+ *       200: { description: Indicadores atuais e previsão para cinco dias; PM2.5 pode não estar disponível }
  *       400: { description: Coordenadas inválidas }
  *       502: { description: Open-Meteo indisponível }
  * /favorites:
